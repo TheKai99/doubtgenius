@@ -1,0 +1,161 @@
+<!-- templates/courses.html -->
+<!-- Course explorer — search, filter, browse all courses -->
+
+{% extends 'base.html' %}
+{% block title %}Explore Courses — DoubtGenius AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:60px;">
+
+  <!-- ── Header ────────────────────────────────────── -->
+  <div style="margin-bottom:32px;">
+    <h1 style="font-size:2rem; font-weight:800; margin-bottom:8px;">
+      Explore <span class="glow-text">Courses</span>
+    </h1>
+    <p style="color:var(--text-muted);">
+      {{ count }} course{{ count|pluralize }} found
+    </p>
+  </div>
+
+  <!-- ── Search & Filter Bar ──────────────────────── -->
+  <form method="GET" action="{% url 'course_list' %}"
+        style="margin-bottom:36px;">
+    <div class="filter-bar">
+
+      <!-- Search input -->
+      <input
+        type="text"
+        name="search"
+        value="{{ search }}"
+        placeholder="Search courses, instructors..."
+        class="input-dark filter-bar__search"
+      >
+
+      <!-- Difficulty filter -->
+      <select name="difficulty" class="input-dark filter-bar__select">
+        <option value="">All Levels</option>
+        <option value="beginner"
+          {% if difficulty == 'beginner' %}selected{% endif %}>
+          Beginner
+        </option>
+        <option value="intermediate"
+          {% if difficulty == 'intermediate' %}selected{% endif %}>
+          Intermediate
+        </option>
+        <option value="advanced"
+          {% if difficulty == 'advanced' %}selected{% endif %}>
+          Advanced
+        </option>
+      </select>
+
+      <!-- Platform filter -->
+      <select name="platform" class="input-dark filter-bar__select">
+        <option value="">All Platforms</option>
+        <option value="udemy"
+          {% if platform == 'udemy' %}selected{% endif %}>Udemy</option>
+        <option value="coursera"
+          {% if platform == 'coursera' %}selected{% endif %}>Coursera</option>
+        <option value="edx"
+          {% if platform == 'edx' %}selected{% endif %}>edX</option>
+        <option value="youtube"
+          {% if platform == 'youtube' %}selected{% endif %}>YouTube</option>
+      </select>
+
+      <!-- Sort -->
+      <select name="sort" class="input-dark filter-bar__select">
+        <option value="-lis_score"
+          {% if sort == '-lis_score' %}selected{% endif %}>
+          Best LIS Score
+        </option>
+        <option value="-rating"
+          {% if sort == '-rating' %}selected{% endif %}>
+          Highest Rated
+        </option>
+        <option value="price"
+          {% if sort == 'price' %}selected{% endif %}>
+          Lowest Price
+        </option>
+        <option value="-created_at"
+          {% if sort == '-created_at' %}selected{% endif %}>
+          Newest First
+        </option>
+      </select>
+
+      <button type="submit" class="btn-glow"
+              style="white-space:nowrap;">
+        Search
+      </button>
+
+    </div>
+  </form>
+
+  <!-- ── Course Grid ───────────────────────────────── -->
+  <div class="grid-3">
+    {% for course in courses %}
+    <a href="{% url 'course_detail' course.pk %}"
+       class="glass-card course-card">
+
+      <div style="display:flex; justify-content:space-between;
+                  align-items:center; margin-bottom:12px;">
+        <span class="badge badge--purple">{{ course.platform }}</span>
+        <div class="lis-circle"
+             style="--pct:{{ course.lis_score }}; width:48px;
+                    height:48px; font-size:12px;">
+          {{ course.lis_score }}
+        </div>
+      </div>
+
+      <h3 class="course-card__title">{{ course.title }}</h3>
+      <p  class="course-card__instructor">by {{ course.instructor }}</p>
+
+      <!-- Skills tags -->
+      {% if course.skills %}
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;">
+        {% for skill in course.skills|slice:":3" %}
+          <span class="badge badge--blue">{{ skill }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="course-card__stats">
+        <span>{{ course.rating }}/5</span>
+        <span>{{ course.duration_hrs }}hrs</span>
+        <span style="color:#86efac;">
+          ${{ course.price }}
+        </span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between;
+                  align-items:center; margin-top:12px;">
+        <span class="badge badge--blue">{{ course.difficulty }}</span>
+        {% if course.fake_review_pct > 0.3 %}
+          <span class="badge badge--red">Suspicious Reviews</span>
+        {% else %}
+          <span class="badge badge--green">Verified Reviews</span>
+        {% endif %}
+      </div>
+
+    </a>
+    {% empty %}
+    <div class="glass-card" style="grid-column:1/-1;
+                                    text-align:center; padding:60px;">
+      <p style="color:var(--text-muted); margin-bottom:20px;">
+        No courses found. Try a different search.
+      </p>
+      <a href="{% url 'course_list' %}" class="btn-outline">
+        Clear Filters
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+gsap.from('.course-card', {
+  opacity:0, y:30, duration:0.5, stagger:0.08, delay:0.2
+});
+</script>
+{% endblock %}

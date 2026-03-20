@@ -1,0 +1,198 @@
+<!-- templates/analytics.html -->
+<!-- Platform-wide AI analytics and insights page -->
+
+{% extends 'base.html' %}
+{% block title %}Analytics — DoubtGenius AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:60px;">
+
+  <!-- ── Header ────────────────────────────────────── -->
+  <div style="margin-bottom:40px;">
+    <h1 style="font-size:2rem; font-weight:800; margin-bottom:8px;">
+      AI <span class="glow-text">Analytics</span>
+    </h1>
+    <p style="color:var(--text-muted);">
+      Platform-wide insights powered by AI
+    </p>
+  </div>
+
+  <!-- ── Sentiment Overview ────────────────────────── -->
+  <h2 style="font-size:1.3rem; font-weight:700; margin-bottom:20px;">
+    Review Sentiment Breakdown
+  </h2>
+
+  <div class="grid-3" style="margin-bottom:48px;">
+
+    <div class="glass-card stat-card">
+      <div class="stat-card__label">Positive Reviews</div>
+      <div class="stat-card__value" style="color:#86efac;">
+        {{ positive }}
+      </div>
+    </div>
+
+    <div class="glass-card stat-card">
+      <div class="stat-card__label">Neutral Reviews</div>
+      <div class="stat-card__value glow-text">
+        {{ neutral }}
+      </div>
+    </div>
+
+    <div class="glass-card stat-card">
+      <div class="stat-card__label">Negative Reviews</div>
+      <div class="stat-card__value" style="color:#fca5a5;">
+        {{ negative }}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Fake Review Stats ──────────────────────────── -->
+  <h2 style="font-size:1.3rem; font-weight:700; margin-bottom:20px;">
+    Fake Review Detection
+  </h2>
+
+  <div class="glass-card" style="margin-bottom:48px; padding:32px;">
+    <div style="display:flex; align-items:center;
+                justify-content:space-between; flex-wrap:wrap; gap:24px;">
+
+      <div style="text-align:center;">
+        <div style="font-size:3rem; font-weight:800; color:#fca5a5;">
+          {{ total_fake }}
+        </div>
+        <div style="color:var(--text-muted); font-size:14px;">
+          Suspicious Reviews Detected
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <div style="font-size:3rem; font-weight:800; color:#86efac;">
+          {{ total_reviews }}
+        </div>
+        <div style="color:var(--text-muted); font-size:14px;">
+          Total Reviews Analysed
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <div style="font-size:3rem; font-weight:800;" class="glow-text">
+          {% if total_reviews %}
+            {% widthratio total_fake total_reviews 100 %}%
+          {% else %}
+            0%
+          {% endif %}
+        </div>
+        <div style="color:var(--text-muted); font-size:14px;">
+          Fake Review Rate
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── LIS Score Distribution ────────────────────── -->
+  <h2 style="font-size:1.3rem; font-weight:700; margin-bottom:20px;">
+    LIS Score Distribution
+  </h2>
+
+  <div class="glass-card" style="margin-bottom:48px;">
+    {% for range, count in lis_ranges.items %}
+    <div class="platform-bar">
+      <span class="platform-bar__label"
+            style="width:60px;">{{ range }}</span>
+      <div class="platform-bar__track">
+        <div class="platform-bar__fill"
+             style="width:{% widthratio count 10 100 %}%;">
+        </div>
+      </div>
+      <span class="platform-bar__count">{{ count }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Top & Bottom Courses ──────────────────────── -->
+  <div class="grid-2">
+
+    <!-- Top Courses -->
+    <div>
+      <h2 style="font-size:1.3rem; font-weight:700; margin-bottom:20px;">
+        Top 5 by LIS Score
+      </h2>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        {% for course in top_courses %}
+        <a href="{% url 'course_detail' course.pk %}"
+           class="glass-card"
+           style="display:flex; justify-content:space-between;
+                  align-items:center; text-decoration:none;
+                  color:inherit; padding:16px 20px;">
+          <div>
+            <div style="font-weight:600; font-size:14px;
+                        margin-bottom:4px;">
+              {{ course.title }}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">
+              {{ course.platform }} · {{ course.difficulty }}
+            </div>
+          </div>
+          <div class="lis-circle"
+               style="--pct:{{ course.lis_score }}; width:52px;
+                      height:52px; font-size:13px; flex-shrink:0;">
+            {{ course.lis_score }}
+          </div>
+        </a>
+        {% empty %}
+        <div class="glass-card" style="text-align:center;
+                                        color:var(--text-muted);">
+          No courses yet
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Bottom Courses -->
+    <div>
+      <h2 style="font-size:1.3rem; font-weight:700; margin-bottom:20px;">
+        Needs Improvement
+      </h2>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        {% for course in bottom_courses %}
+        <a href="{% url 'course_detail' course.pk %}"
+           class="glass-card"
+           style="display:flex; justify-content:space-between;
+                  align-items:center; text-decoration:none;
+                  color:inherit; padding:16px 20px;">
+          <div>
+            <div style="font-weight:600; font-size:14px;
+                        margin-bottom:4px;">
+              {{ course.title }}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">
+              {{ course.platform }} · {{ course.difficulty }}
+            </div>
+          </div>
+          <div class="lis-circle"
+               style="--pct:{{ course.lis_score }}; width:52px;
+                      height:52px; font-size:13px; flex-shrink:0;">
+            {{ course.lis_score }}
+          </div>
+        </a>
+        {% empty %}
+        <div class="glass-card" style="text-align:center;
+                                        color:var(--text-muted);">
+          No courses yet
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+gsap.from('.stat-card',   { opacity:0, y:30, duration:0.5, stagger:0.1 });
+gsap.from('.glass-card',  { opacity:0, y:20, duration:0.5, stagger:0.08, delay:0.2 });
+</script>
+{% endblock %}

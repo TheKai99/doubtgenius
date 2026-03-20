@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% block title %}DoubtGenius AI — Smarter Course Decisions{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ──────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+
+    <!-- Floating badge -->
+    <div class="hero__badge">
+      <span class="badge-dot"></span>
+      Gemini AI · Live
+    </div>
+
+    <!-- Main heading with mixed styling -->
+    <h1 class="hero__title">
+      Stop Wasting Money<br>
+      on <span class="hero__title--stroke">Bad</span>
+      <span class="glow-text"> Courses</span>
+    </h1>
+
+    <p class="hero__subtitle">
+      Our AI reads thousands of reviews, detects fake ones,
+      scores every course — so you don't have to guess.
+    </p>
+
+    <!-- CTA row -->
+    <div class="hero__actions">
+      <a href="{% url 'course_list' %}" class="btn-glow btn-glow--lg">
+        Explore Courses
+        <span class="btn-arrow">→</span>
+      </a>
+      <a href="{% url 'tutor_chat' %}" class="btn-ghost">
+        Try AI Tutor
+      </a>
+    </div>
+
+    <!-- Trust bar -->
+    <div class="trust-bar">
+      <div class="trust-item">
+        <span class="trust-number glow-text">{{ total_courses }}+</span>
+        <span class="trust-label">Courses Analysed</span>
+      </div>
+      <div class="trust-divider"></div>
+      <div class="trust-item">
+        <span class="trust-number glow-text">AI</span>
+        <span class="trust-label">Fake Review Detection</span>
+      </div>
+      <div class="trust-divider"></div>
+      <div class="trust-item">
+        <span class="trust-number glow-text">100</span>
+        <span class="trust-label">Point LIS Score</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────── -->
+<section class="section">
+  <div class="container">
+
+    <div class="section-label">How it works</div>
+    <h2 class="section__title">
+      Three Steps to the<br>
+      <span class="glow-text">Right Course</span>
+    </h2>
+
+    <div class="steps-row">
+
+      <div class="step-card">
+        <div class="step-card__num">01</div>
+        <h3 class="step-card__title">We Scan</h3>
+        <p class="step-card__desc">
+          Our AI reads every review, rating and piece of course
+          metadata — in seconds.
+        </p>
+      </div>
+
+      <div class="step-connector"></div>
+
+      <div class="step-card">
+        <div class="step-card__num">02</div>
+        <h3 class="step-card__title">We Score</h3>
+        <p class="step-card__desc">
+          Every course gets a Learning Intelligence Score
+          based on quality, price, and authenticity.
+        </p>
+      </div>
+
+      <div class="step-connector"></div>
+
+      <div class="step-card">
+        <div class="step-card__num">03</div>
+        <h3 class="step-card__title">You Learn</h3>
+        <p class="step-card__desc">
+          Pick confidently, then ask our AI Tutor anything
+          along your learning journey.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Top Courses ────────────────────────────────── -->
+{% if top_courses %}
+<section class="section">
+  <div class="container">
+
+    <div class="section-label">AI Verified</div>
+    <h2 class="section__title">
+      Highest Rated <span class="glow-text">Right Now</span>
+    </h2>
+
+    <div class="grid-3">
+      {% for course in top_courses %}
+      <a href="{% url 'course_detail' course.pk %}"
+         class="course-card-new">
+
+        <!-- Top row -->
+        <div class="course-card-new__top">
+          <span class="badge badge--purple">{{ course.platform }}</span>
+          <div class="lis-pill">
+            LIS <strong>{{ course.lis_score }}</strong>
+          </div>
+        </div>
+
+        <h3 class="course-card-new__title">{{ course.title }}</h3>
+        <p  class="course-card-new__instructor">
+          {{ course.instructor }}
+        </p>
+
+        <!-- Bottom row -->
+        <div class="course-card-new__bottom">
+          <span class="course-card-new__rating">
+            ★ {{ course.rating }}
+          </span>
+          <span class="badge badge--blue">{{ course.difficulty }}</span>
+          {% if course.fake_review_pct > 0.3 %}
+            <span class="badge badge--red">Fake Reviews</span>
+          {% else %}
+            <span class="badge badge--green">Verified</span>
+          {% endif %}
+        </div>
+
+      </a>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center; margin-top:40px;">
+      <a href="{% url 'course_list' %}" class="btn-ghost">
+        View All Courses →
+      </a>
+    </div>
+
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Feature Bento Grid ─────────────────────────── -->
+<section class="section">
+  <div class="container">
+
+    <div class="section-label">Features</div>
+    <h2 class="section__title">
+      Everything You Need to<br>
+      <span class="glow-text">Learn Smarter</span>
+    </h2>
+
+    <div class="bento-grid">
+
+      <!-- Big card -->
+      <div class="bento-card bento-card--big">
+        <div class="bento-card__tag">AI POWERED</div>
+        <h3 class="bento-card__title">
+          Fake Review<br>Detection
+        </h3>
+        <p class="bento-card__desc">
+          Our AI flags suspicious patterns — short reviews,
+          rating outliers, repetitive text — so you only
+          trust real feedback.
+        </p>
+        <div class="bento-card__visual">
+          <div class="fake-demo">
+            <div class="fake-demo__item fake-demo__item--real">
+              Real review detected
+            </div>
+            <div class="fake-demo__item fake-demo__item--fake">
+              Suspicious — flagged
+            </div>
+            <div class="fake-demo__item fake-demo__item--real">
+              Real review detected
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIS card -->
+      <div class="bento-card">
+        <div class="bento-card__tag">SCORING</div>
+        <h3 class="bento-card__title">LIS Score</h3>
+        <p class="bento-card__desc">
+          0–100 score based on quality, price, sentiment
+          and authenticity.
+        </p>
+        <div style="text-align:center; margin-top:20px;">
+          <div class="lis-big-circle">
+            <span>87</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Tutor card -->
+      <div class="bento-card">
+        <div class="bento-card__tag">GEMINI</div>
+        <h3 class="bento-card__title">AI Tutor</h3>
+        <p class="bento-card__desc">
+          Ask anything. Get clear answers, examples
+          and personalised course picks.
+        </p>
+        <a href="{% url 'tutor_chat' %}"
+           class="btn-glow"
+           style="margin-top:20px; display:inline-block;">
+          Start Chatting
+        </a>
+      </div>
+
+      <!-- Compare card -->
+      <div class="bento-card bento-card--wide">
+        <div class="bento-card__tag">COMPARE</div>
+        <h3 class="bento-card__title">
+          Side-by-Side Course Comparison
+        </h3>
+        <p class="bento-card__desc">
+          Pick any two courses and see a full AI breakdown —
+          LIS score, sentiment, fake review rate and price
+          fairness — all at once.
+        </p>
+        <a href="{% url 'compare' %}"
+           class="btn-ghost" style="margin-top:16px;
+           display:inline-block;">
+          Compare Now →
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Bottom CTA ─────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="cta-block">
+      <h2 class="cta-block__title">
+        Ready to Find Your<br>
+        <span class="glow-text">Perfect Course?</span>
+      </h2>
+      <p class="cta-block__sub">
+        Join DoubtGenius AI — it's completely free.
+      </p>
+      <div style="display:flex; gap:16px; justify-content:center;
+                  flex-wrap:wrap;">
+        <a href="{% url 'register' %}" class="btn-glow btn-glow--lg">
+          Get Started Free
+        </a>
+        <a href="{% url 'course_list' %}" class="btn-ghost">
+          Browse Courses
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Hero entrance
+gsap.from('.hero__badge',   { opacity:0, y:-20, duration:0.6, delay:0.2 });
+gsap.from('.hero__title',   { opacity:0, y:50,  duration:0.9, delay:0.35,
+                               ease:'power3.out' });
+gsap.from('.hero__subtitle',{ opacity:0, y:30,  duration:0.7, delay:0.55 });
+gsap.from('.hero__actions', { opacity:0, y:20,  duration:0.6, delay:0.75 });
+gsap.from('.trust-bar',     { opacity:0, y:20,  duration:0.6, delay:0.95 });
+
+// Sections on scroll — using GSAP simple approach
+gsap.from('.step-card',     { opacity:0, y:40, duration:0.6,
+                               stagger:0.15, delay:0.2 });
+gsap.from('.course-card-new',{ opacity:0, y:30, duration:0.5,
+                                stagger:0.1, delay:0.3 });
+gsap.from('.bento-card',    { opacity:0, y:30, duration:0.6,
+                               stagger:0.1, delay:0.2 });
+</script>
+{% endblock %}

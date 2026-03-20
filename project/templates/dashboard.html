@@ -1,0 +1,157 @@
+<!-- templates/dashboard.html -->
+<!-- Main control center — shows stats, top courses, charts -->
+
+{% extends 'base.html' %}
+{% block title %}Dashboard — DoubtGenius AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:60px;">
+
+  <!-- ── Page Header ──────────────────────────────── -->
+  <div style="margin-bottom:40px;">
+    <h1 style="font-size:2rem; font-weight:800; margin-bottom:8px;">
+      Welcome{% if user.is_authenticated %}, {{ user.username }}{% endif %}
+      <span class="glow-text"> Dashboard</span>
+    </h1>
+    <p style="color:var(--text-muted);">
+      Your AI-powered learning intelligence center
+    </p>
+  </div>
+
+  <!-- ── Stats Row ────────────────────────────────── -->
+  <div class="grid-4" style="margin-bottom:40px;">
+
+    <div class="glass-card stat-card">
+      <div class="stat-card__label">Total Courses</div>
+      <div class="stat-card__value glow-text">{{ total_courses }}</div>
+    </div>
+
+    <div class="glass-card stat-card">
+      <div class="stat-card__label">Total Reviews</div>
+      <div class="stat-card__value glow-text">{{ total_reviews }}</div>
+    </div>
+
+    <div class="glass-card stat-card">
+      <div class="stat-card__label">Fake Reviews Found</div>
+      <div class="stat-card__value" style="color:#fca5a5;">
+        {{ fake_reviews }}
+      </div>
+    </div>
+
+    <div class="glass-card stat-card">
+      <div class="stat-card__label">Platforms Tracked</div>
+      <div class="stat-card__value glow-text">4</div>
+    </div>
+
+  </div>
+
+  <!-- ── Top Courses ───────────────────────────────── -->
+  <h2 style="font-size:1.4rem; font-weight:700;
+             margin-bottom:24px;">
+    Top Courses by LIS Score
+  </h2>
+
+  <div class="grid-3" style="margin-bottom:48px;">
+    {% for course in top_courses %}
+    <a href="{% url 'course_detail' course.pk %}"
+       class="glass-card course-card">
+
+      <div style="display:flex; justify-content:space-between;
+                  align-items:flex-start; margin-bottom:12px;">
+        <span class="badge badge--purple">{{ course.platform }}</span>
+        <!-- LIS Score Circle -->
+        <div class="lis-circle"
+             style="--pct:{{ course.lis_score }}; width:52px; height:52px;
+                    font-size:13px;">
+          {{ course.lis_score }}
+        </div>
+      </div>
+
+      <h3 class="course-card__title">{{ course.title }}</h3>
+      <p  class="course-card__instructor">{{ course.instructor }}</p>
+
+      <div class="course-card__stats">
+        <span>{{ course.rating }}/5 stars</span>
+        <span class="badge badge--blue">{{ course.difficulty }}</span>
+      </div>
+
+      {% if course.fake_review_pct > 0.3 %}
+        <div style="margin-top:10px;">
+          <span class="badge badge--red">Suspicious Reviews</span>
+        </div>
+      {% endif %}
+
+    </a>
+    {% empty %}
+    <!-- Shown if no courses in DB yet -->
+    <div class="glass-card" style="grid-column:1/-1; text-align:center;
+                                    padding:48px;">
+      <p style="color:var(--text-muted); margin-bottom:20px;">
+        No courses yet. Add some from the admin panel.
+      </p>
+      <a href="/admin/app/course/add/" class="btn-glow">
+        Add First Course
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Platform Breakdown ────────────────────────── -->
+  <h2 style="font-size:1.4rem; font-weight:700;
+             margin-bottom:24px;">
+    Courses by Platform
+  </h2>
+
+  <div class="glass-card" style="margin-bottom:48px;">
+    {% for platform, count in platform_counts.items %}
+    <div class="platform-bar">
+      <span class="platform-bar__label">{{ platform }}</span>
+      <div class="platform-bar__track">
+        <div class="platform-bar__fill"
+             style="width: {% if total_courses %}
+                           {{ count|floatformat:0 }}%
+                           {% else %}0%{% endif %}">
+        </div>
+      </div>
+      <span class="platform-bar__count">{{ count }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Quick Links ───────────────────────────────── -->
+  <h2 style="font-size:1.4rem; font-weight:700;
+             margin-bottom:24px;">
+    Quick Actions
+  </h2>
+
+  <div class="grid-3">
+    <a href="{% url 'course_list' %}" class="glass-card quick-link">
+      <div class="quick-link__icon">EXPLORE</div>
+      <h3>Browse Courses</h3>
+      <p>Search and filter all courses</p>
+    </a>
+
+    <a href="{% url 'tutor_chat' %}" class="glass-card quick-link">
+      <div class="quick-link__icon">CHAT</div>
+      <h3>AI Tutor</h3>
+      <p>Ask doubts and get guidance</p>
+    </a>
+
+    <a href="{% url 'analytics' %}" class="glass-card quick-link">
+      <div class="quick-link__icon">STATS</div>
+      <h3>Analytics</h3>
+      <p>View AI insights and trends</p>
+    </a>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Animate all cards on load
+gsap.from('.stat-card',  { opacity:0, y:30, duration:0.5, stagger:0.1, delay:0.2 });
+gsap.from('.course-card',{ opacity:0, y:30, duration:0.5, stagger:0.12, delay:0.4 });
+gsap.from('.quick-link', { opacity:0, y:20, duration:0.5, stagger:0.1, delay:0.6 });
+</script>
+{% endblock %}

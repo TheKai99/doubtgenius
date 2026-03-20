@@ -1,0 +1,158 @@
+<!-- templates/profile.html -->
+<!-- User profile and AI-powered learning path page -->
+
+{% extends 'base.html' %}
+{% block title %}Profile — DoubtGenius AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:60px;">
+
+  <div style="max-width:800px; margin:0 auto;">
+
+    <!-- ── Header ──────────────────────────────────── -->
+    <div style="margin-bottom:40px;">
+      <h1 style="font-size:2rem; font-weight:800; margin-bottom:8px;">
+        My <span class="glow-text">Profile</span>
+      </h1>
+      <p style="color:var(--text-muted);">
+        Logged in as <strong>{{ user.username }}</strong>
+      </p>
+    </div>
+
+    <!-- ── Profile Form ────────────────────────────── -->
+    <div class="glass-card" style="margin-bottom:32px;">
+      <h2 style="font-size:1.2rem; font-weight:700; margin-bottom:24px;">
+        Learning Preferences
+      </h2>
+
+      <form method="POST"
+            style="display:flex; flex-direction:column; gap:20px;">
+        {% csrf_token %}
+
+        <!-- Skill Level -->
+        <div>
+          <label style="font-size:13px; color:var(--text-muted);
+                        display:block; margin-bottom:8px;">
+            Your Skill Level
+          </label>
+          <select name="level" class="input-dark">
+            <option value="beginner"
+              {% if profile.level == 'beginner' %}selected{% endif %}>
+              Beginner
+            </option>
+            <option value="intermediate"
+              {% if profile.level == 'intermediate' %}selected{% endif %}>
+              Intermediate
+            </option>
+            <option value="advanced"
+              {% if profile.level == 'advanced' %}selected{% endif %}>
+              Advanced
+            </option>
+          </select>
+        </div>
+
+        <!-- Interests -->
+        <div>
+          <label style="font-size:13px; color:var(--text-muted);
+                        display:block; margin-bottom:8px;">
+            Your Interests
+            <span style="font-size:11px;">
+              (comma separated e.g. Python, Machine Learning, Web Dev)
+            </span>
+          </label>
+          <input
+            type="text"
+            name="interests"
+            value="{{ interests_str }}"
+            placeholder="Python, Machine Learning, Web Development"
+            class="input-dark"
+          >
+        </div>
+
+        <!-- Goal -->
+        <div>
+          <label style="font-size:13px; color:var(--text-muted);
+                        display:block; margin-bottom:8px;">
+            Your Learning Goal
+          </label>
+          <input
+            type="text"
+            name="goal"
+            value="{{ profile.goal }}"
+            placeholder="e.g. Get a job as a ML engineer"
+            class="input-dark"
+          >
+        </div>
+
+        <button type="submit" class="btn-glow"
+                style="align-self:flex-start;">
+          Save Profile
+        </button>
+
+      </form>
+    </div>
+
+    <!-- ── AI Recommendations ─────────────────────── -->
+    {% if recommendations %}
+    <div class="glass-card" style="margin-bottom:32px;">
+      <h2 style="font-size:1.2rem; font-weight:700; margin-bottom:16px;">
+        AI Course Recommendations
+        <span class="badge badge--purple"
+              style="margin-left:8px; vertical-align:middle;">
+          Gemini
+        </span>
+      </h2>
+      <div style="color:var(--text-muted); font-size:14px;
+                  line-height:1.8; white-space:pre-line;">
+        {{ recommendations }}
+      </div>
+    </div>
+    {% else %}
+    <div class="glass-card" style="margin-bottom:32px;
+                                    text-align:center; padding:40px;">
+      <p style="color:var(--text-muted); margin-bottom:16px;">
+        Fill in your interests and goal above to get
+        personalised AI recommendations!
+      </p>
+    </div>
+    {% endif %}
+
+    <!-- ── Saved Courses ──────────────────────────── -->
+    {% if saved_courses %}
+    <div>
+      <h2 style="font-size:1.2rem; font-weight:700; margin-bottom:20px;">
+        Saved Courses
+      </h2>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        {% for course in saved_courses %}
+        <a href="{% url 'course_detail' course.pk %}"
+           class="glass-card"
+           style="display:flex; justify-content:space-between;
+                  align-items:center; text-decoration:none;
+                  color:inherit; padding:16px 20px;">
+          <div>
+            <div style="font-weight:600; margin-bottom:4px;">
+              {{ course.title }}
+            </div>
+            <div style="font-size:13px; color:var(--text-muted);">
+              {{ course.platform }} · {{ course.difficulty }}
+            </div>
+          </div>
+          <span class="badge badge--blue">LIS {{ course.lis_score }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+gsap.from('.glass-card', {
+  opacity:0, y:30, duration:0.6, stagger:0.15, delay:0.2
+});
+</script>
+{% endblock %}

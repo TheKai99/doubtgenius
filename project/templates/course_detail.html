@@ -1,0 +1,192 @@
+<!-- templates/course_detail.html -->
+<!-- Full detail page for a single course -->
+
+{% extends 'base.html' %}
+{% block title %}{{ course.title }} — DoubtGenius AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:60px;">
+
+  <!-- ── Back Button ───────────────────────────────── -->
+  <a href="{% url 'course_list' %}"
+     style="color:var(--text-muted); text-decoration:none;
+            font-size:14px; display:inline-block; margin-bottom:24px;">
+    ← Back to Courses
+  </a>
+
+  <div class="grid-2" style="gap:32px;">
+
+    <!-- ── Left Column — Course Info ─────────────── -->
+    <div>
+      <div class="glass-card" style="margin-bottom:24px;">
+
+        <div style="display:flex; justify-content:space-between;
+                    align-items:flex-start; margin-bottom:16px;">
+          <span class="badge badge--purple">{{ course.platform }}</span>
+          <div class="lis-circle"
+               style="--pct:{{ course.lis_score }};
+                      width:64px; height:64px; font-size:15px;">
+            {{ course.lis_score }}
+          </div>
+        </div>
+
+        <h1 style="font-size:1.6rem; font-weight:800; margin-bottom:8px;">
+          {{ course.title }}
+        </h1>
+        <p style="color:var(--text-muted); margin-bottom:20px;">
+          by {{ course.instructor }}
+        </p>
+
+        <!-- Course stats -->
+        <div style="display:grid; grid-template-columns:1fr 1fr;
+                    gap:16px; margin-bottom:20px;">
+          <div class="glass-card" style="padding:16px; text-align:center;">
+            <div style="font-size:1.4rem; font-weight:700;">
+              {{ course.rating }}/5
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">
+              Rating
+            </div>
+          </div>
+          <div class="glass-card" style="padding:16px; text-align:center;">
+            <div style="font-size:1.4rem; font-weight:700;
+                        color:#86efac;">
+              ${{ course.price }}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">
+              Price
+            </div>
+          </div>
+          <div class="glass-card" style="padding:16px; text-align:center;">
+            <div style="font-size:1.4rem; font-weight:700;">
+              {{ course.duration_hrs }}hrs
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">
+              Duration
+            </div>
+          </div>
+          <div class="glass-card" style="padding:16px; text-align:center;">
+            <div style="font-size:1.4rem; font-weight:700;">
+              {{ course.total_reviews }}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">
+              Reviews
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        {% if course.skills %}
+        <div style="display:flex; flex-wrap:wrap; gap:8px;
+                    margin-bottom:20px;">
+          {% for skill in course.skills %}
+            <span class="badge badge--blue">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <span class="badge badge--purple">{{ course.difficulty }}</span>
+
+        {% if course.description %}
+        <p style="margin-top:16px; font-size:14px;
+                  color:var(--text-muted); line-height:1.7;">
+          {{ course.description }}
+        </p>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- ── Right Column — AI Analysis ────────────── -->
+    <div>
+
+      <!-- Fake Review Warning -->
+      {% if course.fake_review_pct > 0.3 %}
+      <div class="glass-card"
+           style="margin-bottom:24px; border-color:rgba(239,68,68,0.3);
+                  background:rgba(239,68,68,0.05);">
+        <h3 style="color:#fca5a5; margin-bottom:8px;">
+          Suspicious Reviews Detected
+        </h3>
+        <p style="font-size:14px; color:var(--text-muted);">
+          {{ course.fake_review_pct|floatformat:0 }}% of reviews
+          flagged as potentially fake by our AI.
+        </p>
+      </div>
+      {% endif %}
+
+      <!-- LIS Breakdown -->
+      <div class="glass-card" style="margin-bottom:24px;">
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:16px;">
+          Learning Intelligence Score
+        </h3>
+
+        {% for label, value in breakdown %}
+        <div class="platform-bar">
+          <span class="platform-bar__label"
+                style="width:100px; font-size:12px;">
+            {{ label }}
+          </span>
+          <div class="platform-bar__track">
+            <div class="platform-bar__fill"
+                 style="width:{{ value }}%;">
+            </div>
+          </div>
+          <span class="platform-bar__count">{{ value }}</span>
+        </div>
+        {% endfor %}
+
+        <div style="text-align:center; margin-top:20px;">
+          <span style="font-size:2.5rem; font-weight:800;"
+                class="glow-text">
+            {{ course.lis_score }}
+          </span>
+          <span style="font-size:14px; color:var(--text-muted);">
+            / 100
+          </span>
+        </div>
+      </div>
+
+      <!-- Reviews Summary -->
+      <div class="glass-card">
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:16px;">
+          Reviews
+          <span class="badge badge--green" style="margin-left:8px;">
+            {{ real_reviews.count }} verified
+          </span>
+          {% if fake_reviews.count %}
+          <span class="badge badge--red" style="margin-left:4px;">
+            {{ fake_reviews.count }} suspicious
+          </span>
+          {% endif %}
+        </h3>
+
+        {% for review in real_reviews|slice:":5" %}
+        <div style="padding:12px 0; border-bottom:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between;
+                      margin-bottom:6px;">
+            <span style="font-size:13px; font-weight:600;">
+              {{ review.reviewer }}
+            </span>
+            <span class="badge
+              {% if review.sentiment == 'positive' %}badge--green
+              {% elif review.sentiment == 'negative' %}badge--red
+              {% else %}badge--blue{% endif %}">
+              {{ review.sentiment }}
+            </span>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted);">
+            {{ review.text }}
+          </p>
+        </div>
+        {% empty %}
+        <p style="color:var(--text-muted); font-size:14px;">
+          No reviews yet.
+        </p>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

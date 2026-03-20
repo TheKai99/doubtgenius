@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Login — DoubtGenius AI{% endblock %}
+
+{% block content %}
+<div style="min-height:80vh; display:flex; align-items:center;
+            justify-content:center; padding:40px 20px;">
+
+  <div class="glass-card" style="width:100%; max-width:420px;">
+
+    <h2 style="font-size:1.6rem; font-weight:700;
+               margin-bottom:8px; text-align:center;">
+      Welcome Back
+    </h2>
+    <p style="color:var(--text-muted); text-align:center;
+              margin-bottom:28px; font-size:14px;">
+      Login to your DoubtGenius account
+    </p>
+
+    {% if error %}
+      <div class="alert alert--error" style="margin-bottom:20px;">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="POST" style="display:flex; flex-direction:column; gap:16px;">
+      {% csrf_token %}
+
+      <div>
+        <label style="font-size:13px; color:var(--text-muted);
+                      display:block; margin-bottom:6px;">
+          Username
+        </label>
+        <input type="text" name="username" required
+               class="input-dark" placeholder="Enter username">
+      </div>
+
+      <div>
+        <label style="font-size:13px; color:var(--text-muted);
+                      display:block; margin-bottom:6px;">
+          Password
+        </label>
+        <input type="password" name="password" required
+               class="input-dark" placeholder="Enter password">
+      </div>
+
+      <button type="submit" class="btn-glow"
+              style="width:100%; margin-top:8px;">
+        Login
+      </button>
+    </form>
+
+    <p style="text-align:center; margin-top:20px;
+              font-size:14px; color:var(--text-muted);">
+      No account?
+      <a href="{% url 'register' %}"
+         style="color:var(--glow-purple); text-decoration:none;">
+        Sign up free
+      </a>
+    </p>
+
+  </div>
+</div>
+{% endblock %}

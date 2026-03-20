@@ -1,0 +1,182 @@
+<!-- templates/chat.html -->
+<!-- AI Tutor chat page — messages sent via JS fetch to /api/chat/ -->
+
+{% extends 'base.html' %}
+{% block title %}AI Tutor — DoubtGenius AI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:40px; padding-bottom:40px;">
+
+  <div style="max-width:800px; margin:0 auto;">
+
+    <!-- ── Header ──────────────────────────────────── -->
+    <div style="text-align:center; margin-bottom:32px;">
+      <h1 style="font-size:2rem; font-weight:800; margin-bottom:8px;">
+        <span class="glow-text">AI Tutor</span>
+      </h1>
+      <p style="color:var(--text-muted);">
+        Ask anything — courses, concepts, career advice
+      </p>
+    </div>
+
+    <!-- ── Chat Box ────────────────────────────────── -->
+    <div class="glass-card" style="padding:0; overflow:hidden;">
+
+      <!-- Messages Area -->
+      <div id="chat-messages" class="chat-messages">
+
+        <!-- Welcome message -->
+        <div class="chat-msg chat-msg--ai">
+          <div class="chat-msg__bubble">
+            Hi! I'm DoubtGenius AI, your personal learning assistant.
+            Ask me anything about courses, programming, or your
+            learning path!
+          </div>
+        </div>
+
+        <!-- Load previous messages from DB -->
+        {% for msg in history %}
+        <div class="chat-msg chat-msg--{{ msg.role }}">
+          <div class="chat-msg__bubble">
+            {{ msg.message }}
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+
+      <!-- Input Area -->
+      <div class="chat-input-area">
+        <input
+          type="text"
+          id="chat-input"
+          placeholder="Ask a question..."
+          class="input-dark chat-input"
+          autocomplete="off"
+        >
+        <button id="send-btn" class="btn-glow"
+                style="padding:12px 24px; white-space:nowrap;">
+          Send
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Suggested Questions -->
+    <div style="margin-top:20px;">
+      <p style="color:var(--text-muted); font-size:13px;
+                margin-bottom:10px;">
+        Try asking:
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+{% for q in suggestions %}       
+         <button class="suggestion-btn" onclick="askQuestion('{{ q }}')">
+          {{ q }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Stores the full conversation history
+// Sent to backend with each message for context
+let chatHistory = [];
+
+// Scroll chat to the bottom
+function scrollToBottom() {
+  const box = document.getElementById('chat-messages');
+  box.scrollTop = box.scrollHeight;
+}
+
+// Add a message bubble to the chat UI
+function addMessage(role, text) {
+  const box = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `chat-msg chat-msg--${role}`;
+  div.innerHTML = `<div class="chat-msg__bubble">${text}</div>`;
+  box.appendChild(div);
+  scrollToBottom();
+}
+
+// Show a typing indicator while AI is thinking
+function showTyping() {
+  const box = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className  = 'chat-msg chat-msg--ai';
+  div.id         = 'typing-indicator';
+  div.innerHTML  = '<div class="chat-msg__bubble">Thinking...</div>';
+  box.appendChild(div);
+  scrollToBottom();
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+// Main function — sends message to /api/chat/
+async function sendMessage() {
+  const input   = document.getElementById('chat-input');
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  // Show user message immediately
+  addMessage('user', message);
+  chatHistory.push({ role: 'user', text: message });
+  input.value = '';
+
+  // Show typing indicator
+  showTyping();
+
+  try {
+    const response = await fetch('/api/chat/', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        message: message,
+        history: chatHistory
+      })
+    });
+
+    const data = await response.json();
+    hideTyping();
+
+    if (data.reply) {
+      addMessage('assistant', data.reply);
+      chatHistory.push({ role: 'assistant', text: data.reply });
+    } else {
+      addMessage('assistant', 'Sorry, something went wrong. Try again!');
+    }
+
+  } catch (error) {
+    hideTyping();
+    addMessage('assistant', 'Connection error. Please try again.');
+  }
+}
+
+// Send on button click
+document.getElementById('send-btn')
+  .addEventListener('click', sendMessage);
+
+// Send on Enter key
+document.getElementById('chat-input')
+  .addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+// Suggestion button click
+function askQuestion(question) {
+  document.getElementById('chat-input').value = question;
+  sendMessage();
+}
+
+// Scroll to bottom on page load
+scrollToBottom();
+</script>
+{% endblock %}

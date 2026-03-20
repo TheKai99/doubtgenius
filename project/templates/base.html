@@ -1,0 +1,207 @@
+<!-- templates/base.html -->
+<!-- ─────────────────────────────────────────────────
+     MASTER LAYOUT — every other template extends this
+     It loads: dark theme CSS, Three.js, GSAP, navbar
+     ───────────────────────────────────────────────── -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DoubtGenius AI{% endblock %}</title>
+
+  <!-- Three.js — for 3D background particles -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- GSAP — for smooth animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ── 3D Particle Canvas ───────────────────────────── -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ── Navbar ───────────────────────────────────────── -->
+<nav class="navbar">
+
+  <!-- Logo -->
+  <a href="{% url 'landing' %}" class="nav-logo">
+    <span class="nav-logo__dot"></span>
+    DoubtGenius AI
+  </a>
+
+  <!-- Centre links -->
+  <ul class="nav-links">
+    <li>
+      <a href="{% url 'dashboard' %}" class="nav-link">
+        Dashboard
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'course_list' %}" class="nav-link">
+        Explore
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'analytics' %}" class="nav-link">
+        Analytics
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'tutor_chat' %}" class="nav-link">
+        AI Tutor
+      </a>
+    </li>
+  </ul>
+
+  <!-- Right side auth -->
+  <div class="nav-auth">
+    {% if user.is_authenticated %}
+      <a href="{% url 'profile' %}" class="nav-link nav-link--user">
+        <!-- User avatar circle -->
+        <span class="nav-avatar">
+          {{ user.username|first|upper }}
+        </span>
+        {{ user.username }}
+      </a>
+      <a href="{% url 'logout' %}" class="btn-ghost btn-ghost--sm">
+        Logout
+      </a>
+    {% else %}
+      <a href="{% url 'login' %}" class="nav-link">
+        Login
+      </a>
+      <a href="{% url 'register' %}" class="btn-glow btn-glow--sm">
+        Sign Up
+      </a>
+    {% endif %}
+  </div>
+
+</nav>
+
+<!-- ── Page Content ─────────────────────────────────── -->
+<main class="page-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Django Flash Messages ────────────────────────── -->
+{% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+      <div class="alert alert--{{ message.tags }}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- ── Three.js Particle Background ─────────────────── -->
+<script>
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true
+  });
+
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+  );
+  camera.position.z = 5;
+
+  // ── Particles ──────────────────────────────────────
+  const geometry  = new THREE.BufferGeometry();
+  const count     = 2500;
+  const positions = new Float32Array(count * 3);
+  const colors    = new Float32Array(count * 3);
+
+  for (let i = 0; i < count; i++) {
+    // Position — spread across large cube
+    positions[i * 3]     = (Math.random() - 0.5) * 25;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 25;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 25;
+
+    // Color — mix between purple and blue
+    const mix = Math.random();
+    colors[i * 3]     = 0.3 + mix * 0.3;   // R
+    colors[i * 3 + 1] = 0.1 + mix * 0.2;   // G
+    colors[i * 3 + 2] = 0.8 + mix * 0.2;   // B
+  }
+
+  geometry.setAttribute('position',
+    new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color',
+    new THREE.BufferAttribute(colors, 3));
+
+  const material = new THREE.PointsMaterial({
+    size:         0.04,
+    vertexColors: true,
+    transparent:  true,
+    opacity:      0.75,
+  });
+
+  const particles = new THREE.Points(geometry, material);
+  scene.add(particles);
+
+  // ── Mouse parallax ─────────────────────────────────
+  let mouseX = 0;
+  let mouseY = 0;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth  - 0.5) * 0.3;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 0.3;
+  });
+
+  // ── Animation loop ─────────────────────────────────
+  function animate() {
+    requestAnimationFrame(animate);
+    particles.rotation.x += 0.0001 + mouseY * 0.001;
+    particles.rotation.y += 0.0002 + mouseX * 0.001;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // ── Resize ─────────────────────────────────────────
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+
+<!-- ── Navbar Scroll + Active Link JS ───────────────── -->
+<script>
+  // Darken navbar background when user scrolls down
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('.navbar');
+    if (window.scrollY > 20) {
+      nav.classList.add('navbar--scrolled');
+    } else {
+      nav.classList.remove('navbar--scrolled');
+    }
+  });
+
+  // Highlight the link that matches the current page URL
+  const navLinks = document.querySelectorAll('.nav-link');
+  navLinks.forEach(link => {
+    if (link.href === window.location.href) {
+      link.classList.add('nav-link--active');
+    }
+  });
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>
