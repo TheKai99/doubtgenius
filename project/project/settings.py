@@ -105,3 +105,22 @@ GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
 LOGIN_URL = '/users/login/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
+
+# ── Render / Production settings ─────────────────────
+import dj_database_url
+
+# Allow Render's domain
+ALLOWED_HOSTS = ['*']
+
+# WhiteNoise serves static files in production
+MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Database — uses PostgreSQL on Render, SQLite locally
+DATABASES = {
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600
+    )
+}

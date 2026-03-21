@@ -1,0 +1,31 @@
+# .gitignore
+# These files will NOT be uploaded to GitHub
+
+# Environment variables — never share your API keys!
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment folder
+env/
+venv/
+
+# Database — don't upload local DB
+db.sqlite3
+
+# Static files collected by collectstatic
+staticfiles/
+
+# Media uploads
+media/
+
+# VS Code settings
+.vscode/
+
+# Windows files
+Thumbs.db
+desktop.ini
