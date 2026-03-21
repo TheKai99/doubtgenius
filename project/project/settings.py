@@ -1,21 +1,20 @@
 # project/settings.py
-# Main configuration file for the entire Django project
-
 from pathlib import Path
 import os
+import dj_database_url
 from dotenv import load_dotenv
 
-# Load variables from .env file into the environment
+# Load .env file for local development
 load_dotenv()
 
-# Root directory of the project (the GANESHA/ folder)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Secret key — keep this private in production
-SECRET_KEY = 'django-insecure-change-this-in-production'
+# ── Security ──────────────────────────────────────────
+# Uses environment variable in production, fallback for local
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-this-in-production')
 
-# True during development — always False in production
-DEBUG = True
+# Uses environment variable in production
+DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = ['*']
 
@@ -27,11 +26,14 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'app',   # our single app — all features live here
+    'app',
 ]
 
+# ── Middleware ────────────────────────────────────────
+# WhiteNoise must be second — right after SecurityMiddleware
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # serves static files
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -43,7 +45,6 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'project.urls'
 
 # ── Templates ─────────────────────────────────────────
-# Tells Django to look in the root-level /templates folder
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -63,12 +64,12 @@ TEMPLATES = [
 WSGI_APPLICATION = 'project.wsgi.application'
 
 # ── Database ──────────────────────────────────────────
-# Using SQLite — already exists in your project
+# Uses PostgreSQL on Render, SQLite locally
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600
+    )
 }
 
 # ── Password Validators ───────────────────────────────
@@ -81,46 +82,33 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # ── Localisation ──────────────────────────────────────
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'Asia/Kolkata'   # IST — change if needed
+TIME_ZONE = 'Asia/Kolkata'
 USE_I18N = True
 USE_TZ = True
 
-# ── Static Files (CSS, JS, images) ───────────────────
-# Django will look inside /static folder for your files
+# ── Static Files ──────────────────────────────────────
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-# ── Media Files (user uploads) ────────────────────────
+# ── Media Files ───────────────────────────────────────
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # ── Default Primary Key ───────────────────────────────
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# ── AI Keys (loaded from .env file) ──────────────────
-# Never hardcode API keys — always use .env
+# ── Gemini AI Key ─────────────────────────────────────
+# Loaded from Render environment variables in production
+# Loaded from .env file in local development
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
 
-# ── Login/Logout Redirects ────────────────────────────
-LOGIN_URL = '/users/login/'
-LOGIN_REDIRECT_URL = '/dashboard/'
-LOGOUT_REDIRECT_URL = '/'
+# ── Debug: print key status on startup ───────────────
+# Remove this after confirming it works
+if GEMINI_API_KEY:
+    print(f"[settings] GEMINI KEY loaded: {GEMINI_API_KEY[:8]}...")
+else:
+    print("[settings] WARNING: GEMINI_API_KEY is empty!")
 
-# ── Render / Production settings ─────────────────────
-import dj_database_url
-
-# Allow Render's domain
-ALLOWED_HOSTS = ['*']
-
-# WhiteNoise serves static files in production
-MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
-
-# Database — uses PostgreSQL on Render, SQLite locally
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600
-    )
-}
+# ── Login/Logout
