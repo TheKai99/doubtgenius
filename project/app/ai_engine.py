@@ -261,23 +261,42 @@ Example of BAD response: long bullet points, headers, markdown formatting, walls
 
 
 def chat_with_tutor(user_message: str, chat_history: list) -> str:
-    """
-    Sends a message to Gemini and gets the AI tutor's reply.
-    Maintains conversation context using chat_history.
+    if gemini_model is None:
+        return "AI Tutor is not configured. Please check the API key."
+    try:
+        gemini_history = []
+        for msg in chat_history[-10:]:
+            role = 'user' if msg['role'] == 'user' else 'model'
+            gemini_history.append({
+                'role':  role,
+                'parts': [msg['text']]
+            })
 
-    Args:
-        user_message: the student's latest message (string)
-        chat_history: list of previous messages, each is a dict:
-            [
-                {'role': 'user',      'text': 'What is Python?'},
-                {'role': 'assistant', 'text': 'Python is ...'},
-                ...
-            ]
-            Pass an empty list [] for a fresh conversation.
+        chat_session = gemini_model.start_chat(history=gemini_history)
 
-    Returns:
-        str: the AI tutor's reply text
-    """
+        # Force short response by adding rules directly to every message
+        enforced_message = f"""Answer this question in maximum 4-5 lines only.
+No bullet points. No headers. No markdown formatting.
+Plain conversational text only. End with one short question.
+
+Question: {user_message}"""
+
+        response = chat_session.send_message(enforced_message)
+
+        # Clean up any markdown that slips through
+        reply = response.text
+        reply = reply.replace('**', '')
+        reply = reply.replace('##', '')
+        reply = reply.replace('###', '')
+        reply = reply.replace('---', '')
+        reply = reply.replace('*', '')
+        reply = reply.replace('#', '')
+
+        return reply.strip()
+
+    except Exception as e:
+        print(f"[ai_engine] Chat error: {e}")
+        return "Sorry, I'm having trouble connecting right now. Please try again."
     try:
         # Convert our history format to Gemini's format
         # Gemini expects: [{'role': 'user'/'model', 'parts': ['text']}]
